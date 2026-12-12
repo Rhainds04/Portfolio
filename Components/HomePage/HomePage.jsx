@@ -11,8 +11,8 @@ import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import { launchImageLibrary } from 'react-native-image-picker';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import * as ImagePicker from 'expo-image-picker';
+import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './HomePage.style';
 
@@ -62,34 +62,21 @@ export default function HomePage() {
   const MyForm = React.memo(() => {
     const [imageUri, setImageUri] = useState(null);
 
-    const selectImage = () => {
-      const options = {
-        mediaType: 'photo',
-        includeBase64: false,
-        maxHeight: 2000,
-        maxWidth: 2000,
-      };
-
-      launchImageLibrary(options, response => {
-        console.log(
-          'Full image picker response:',
-          JSON.stringify(response, null, 2)
-        );
-
-        if (response.didCancel) {
-          console.log('User cancelled image picker');
-        } else if (response.errorCode) {
-          console.log('Image picker error:', response.errorMessage);
-        } else if (response.assets && response.assets.length > 0) {
-          const uri = response.assets[0].uri;
-          console.log('Image URI:', uri); // <--- Check this
-
-          setImageUri(uri);
-          handleChanges('profileImage', uri);
-        } else {
-          console.log('No image selected or something went wrong');
-        }
+    const selectImage = async () => {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: 1,
       });
+
+      if (result.canceled) {
+        console.log('User cancelled image picker');
+      } else if (result.assets && result.assets.length > 0) {
+        const uri = result.assets[0].uri;
+        setImageUri(uri);
+        handleChanges('profileImage', uri);
+      } else {
+        console.log('No image selected or something went wrong');
+      }
     };
 
     return (

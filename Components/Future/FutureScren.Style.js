@@ -5,8 +5,22 @@ export const s = StyleSheet.create({
     flex: 1,
     backgroundColor: '#000000',
   },
-  text: {
+  content: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  title: {
     color: '#39FF14',
-    padding: 10,
+    fontFamily: 'pixelFont',
+    fontSize: 60,
+  },
+  subtitle: {
+    color: 'white',
+    fontFamily: 'pixelFont',
+    fontSize: 20,
+    marginBottom: 10,
+  },
+  list: {
+    width: '70%',
   },
 });

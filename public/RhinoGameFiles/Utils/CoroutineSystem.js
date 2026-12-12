@@ -1,17 +1,19 @@
+// Runs generator functions over time: `yield 500` waits 500 ms,
+// `yield* otherGenerator()` runs another coroutine inline.
 class CoroutineSystem {
   constructor(scene) {
     this.scene = scene;
     this.coroutines = new Map();
     this.nextId = 0;
+    this.paused = false;
 
-    // Add update to scene's update loop
-    const originalUpdate = scene.update;
-    scene.update = (time, delta) => {
-      if (originalUpdate) {
-        originalUpdate.call(scene, time, delta);
-      }
-      this.update(delta);
-    };
+    // Hook into the scene's update loop (and clean up when the scene restarts)
+    scene.events.on('update', this.onUpdate, this);
+    scene.events.once('shutdown', this.destroy, this);
+  }
+
+  onUpdate(time, delta) {
+    if (!this.paused) this.update(delta);
   }
 
   update(delta) {
@@ -45,5 +47,14 @@ class CoroutineSystem {
 
   stop(id) {
     return this.coroutines.delete(id);
+  }
+
+  stopAll() {
+    this.coroutines.clear();
+  }
+
+  destroy() {
+    this.stopAll();
+    this.scene.events.off('update', this.onUpdate, this);
   }
 }

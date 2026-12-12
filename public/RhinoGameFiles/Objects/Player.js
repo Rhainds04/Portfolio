@@ -1,128 +1,133 @@
 class Player extends Phaser.Physics.Arcade.Sprite {
-  constructor(scene, x, y) {
-    super(scene, x, y, 'player');
+  constructor(scene, x, y, skin) {
+    super(scene, x, y, 'player_' + skin);
 
-    this.scene = scene; // Explicitly store scene reference
+    this.scene = scene;
     scene.add.existing(this);
     scene.physics.add.existing(this);
+    this.setCollideWorldBounds(true);
 
-    this.speed = 5;
+    // Small round hitbox in the middle of the sprite (Undertale-style):
+    // only the core of the rhino can get hit.
+    const radius = 7;
+    this.body.setCircle(radius, this.width / 2 - radius, this.height / 2 - radius);
+
+    this.maxSpeed = 240; // pixels per second
+    this.responsiveness = 14; // higher = snappier, lower = more slide
+
     this.health = 3;
     this.power = 0;
-    this.score = 0;
-    this.isInvulnerable = false;
-    this.isGameOver = false;
     this.hasMaxPower = false;
+    this.isInvulnerable = false;
 
-    if (!scene.coroutines) {
-      scene.coroutines = new CoroutineSystem(scene);
-    }
-
-    window.updateGameData();
+    this.shield = scene.add
+      .circle(x, y, 26)
+      .setStrokeStyle(3, 0xffffff)
+      .setVisible(false);
   }
 
-  update() {
-    this.handleMovement();
-    if (this.hasMaxPower) {
-      this.handlePowerUsage();
-    }
+  update(dt, keys) {
+    this.handleMovement(dt, keys);
+    this.shield.setPosition(this.x, this.y);
   }
 
-  handlePowerUsage() {
-    const keyboard = this.scene.input.keyboard;
+  handleMovement(dt, keys) {
+    const right = keys.D.isDown || keys.RIGHT.isDown;
+    const left = keys.A.isDown || keys.LEFT.isDown;
+    const down = keys.S.isDown || keys.DOWN.isDown;
+    const up = keys.W.isDown || keys.UP.isDown;
 
-    if (keyboard.addKey('SPACE').isDown && this.health !== 3) {
-      this.scene.coroutines.start(this.graduallyIncreaseHealth.bind(this));
-      this.scene.coroutines.start(this.graduallyRemovePower.bind(this));
-      this.hasMaxPower = false;
-      window.updateGameData();
-    } else if (keyboard.addKey('E').isDown) {
-      this.scene.coroutines.start(this.graduallyRemovePower.bind(this));
-      this.hasMaxPower = false;
-      window.updateGameData();
-      this.scene.coroutines.start(this.invulnerabilityRoutine.bind(this));
-    }
+    let dx = right - left;
+    let dy = down - up;
+    const length = Math.hypot(dx, dy) || 1; // same speed in diagonal
+    const targetX = (dx / length) * this.maxSpeed;
+    const targetY = (dy / length) * this.maxSpeed;
+
+    // Ease the velocity toward the target: smooth start and stop
+    const t = 1 - Math.exp(-this.responsiveness * dt);
+    this.body.velocity.x += (targetX - this.body.velocity.x) * t;
+    this.body.velocity.y += (targetY - this.body.velocity.y) * t;
   }
+
+  // SPACE with full power: restore health
+  useHeal() {
+    if (!this.hasMaxPower || this.health >= 3) return;
+    this.hasMaxPower = false;
+    this.scene.coroutines.start(this.graduallyIncreaseHealth.bind(this));
+    this.scene.coroutines.start(this.graduallyRemovePower.bind(this));
+  }
+
+  // E with full power: shield for a few seconds
+  useShield() {
+    if (!this.hasMaxPower) return;
+    this.hasMaxPower = false;
+    this.scene.coroutines.start(this.graduallyRemovePower.bind(this));
+    this.scene.coroutines.start(this.shieldRoutine.bind(this));
+  }
+
   //gradually remove power to create an animation with the images
   *graduallyRemovePower() {
-    this.power = 2;
-    window.updateGameData();
-    yield 150;
-    this.power = 1;
-    window.updateGameData();
-    yield 150;
-    this.power = 0;
-    window.updateGameData();
+    while (this.power > 0) {
+      this.power--;
+      window.updateGameData();
+      yield 150;
+    }
   }
 
   *graduallyIncreaseHealth() {
-    this.health = 1;
-    window.updateGameData();
-    yield 150;
-    this.health = 2;
-    window.updateGameData();
-    yield 150;
-    this.health = 3;
-    window.updateGameData();
+    while (this.health < 3) {
+      this.health++;
+      window.updateGameData();
+      yield 150;
+    }
   }
 
   takeDamage() {
-    if (this.isInvulnerable) return;
+    if (this.isInvulnerable) return false;
 
     this.health--;
-    window.updateGameData(); //health value changes
-    this.scene.coroutines.start(this.invulnerabilityRoutine.bind(this));
-
-    if (this.health <= 0) {
-      this.gameOver();
+    window.updateGameData();
+    if (this.health > 0) {
+      this.scene.coroutines.start(this.invulnerabilityRoutine.bind(this));
     }
+    return true;
   }
 
   *invulnerabilityRoutine() {
     this.isInvulnerable = true;
-
-    //pause for 3 seconds
-    for (let i = 1; i <= 3; i++) {
-      this.alpha = 0.5;
-      yield 500;
+    for (let i = 0; i < 5; i++) {
+      this.alpha = 0.3;
+      yield 200;
       this.alpha = 1;
-      yield 500;
+      yield 200;
     }
     this.isInvulnerable = false;
   }
 
-  gameOver() {
-    this.isGameOver = true;
-    this.setTint(0xff0000);
+  *shieldRoutine() {
+    this.isInvulnerable = true;
+    this.shield.setVisible(true);
+    yield 3500;
+    for (let i = 0; i < 4; i++) {
+      this.shield.setVisible(false);
+      yield 125;
+      this.shield.setVisible(true);
+      yield 125;
+    }
+    this.shield.setVisible(false);
+    this.isInvulnerable = false;
   }
 
-  collectPower(item) {
+  collectPower() {
     if (this.hasMaxPower) return;
-    if (this.power < 3) {
-      item.disableBody(true, true);
-      this.power++;
-      window.updateGameData(); //power value changes
-    }
-    if (this.power === 3) {
-      this.hasMaxPower = true;
-      window.updateGameData(); //hasMaxPower value changes
-    }
+    this.power = Math.min(3, this.power + 1);
+    this.hasMaxPower = this.power === 3;
+    window.updateGameData();
   }
 
-  handleMovement() {
-    const keyboard = this.scene.input.keyboard;
-
-    if (keyboard.addKey('A').isDown || keyboard.addKey('LEFT').isDown) {
-      this.x -= this.speed;
-    }
-    if (keyboard.addKey('D').isDown || keyboard.addKey('RIGHT').isDown) {
-      this.x += this.speed;
-    }
-    if (keyboard.addKey('W').isDown || keyboard.addKey('UP').isDown) {
-      this.y -= this.speed;
-    }
-    if (keyboard.addKey('S').isDown || keyboard.addKey('DOWN').isDown) {
-      this.y += this.speed;
-    }
+  die() {
+    this.setTint(0xff0000);
+    this.setVelocity(0, 0);
+    this.shield.setVisible(false);
   }
 }

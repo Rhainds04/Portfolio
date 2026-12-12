@@ -1,11 +1,11 @@
 import { View, Text, Platform, Pressable, Image } from 'react-native';
-import Clipboard from '@react-native-clipboard/clipboard';
+import * as Clipboard from 'expo-clipboard';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
 import { Linking } from 'react-native';
 import React, { useState } from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './SocialsScreen.Style';
 
@@ -51,7 +51,7 @@ export default function Socials() {
   const handleCopy = async textToCopy => {
     console.log('Copy function called with:', textToCopy);
     try {
-      await Clipboard.setString(textToCopy);
+      await Clipboard.setStringAsync(textToCopy);
       console.log('Text copied successfully');
     } catch (error) {
       console.error('Failed to copy text: ', error);

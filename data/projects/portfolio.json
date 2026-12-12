@@ -1,0 +1,21 @@
+{
+  "id": "portfolio",
+  "title": "Portfolio",
+  "summary": "This website! A pixel-art portfolio built with React Native and Expo.",
+  "description": "My personal portfolio, built with React Native and Expo so it runs on the web.\n\nIt has a home page made of animated pixel-art tiles, this project blog, my socials and a game you can play right in the browser.",
+  "status": "in-progress",
+  "languages": ["React-native", "JavaScript", "TypeScript"],
+  "startDate": null,
+  "endDate": null,
+  "links": [
+    { "label": "GitHub", "url": "https://github.com/Rhainds04/Portfolio" }
+  ],
+  "images": ["/projects/portfolio/cover.png"],
+  "updates": [
+    {
+      "date": "2026-12-11",
+      "title": "Back on track",
+      "text": "Upgraded the project to Expo SDK 53, finished Rhino Game and built this projects blog."
+    }
+  ]
+}

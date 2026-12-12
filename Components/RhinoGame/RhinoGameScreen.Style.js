@@ -166,4 +166,32 @@ export const s = StyleSheet.create({
     marginRight: 40,
     marginLeft: 40,
   },
+  smallText: {
+    fontSize: 16,
+    marginVertical: 4,
+  },
+  menuButton: {
+    borderWidth: 3,
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  skinList: {
+    marginHorizontal: 20,
+  },
+  skinRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginBottom: 6,
+  },
+  lockedSkin: {
+    opacity: 0.4,
+  },
+  skinSwatch: {
+    width: 16,
+    height: 16,
+    marginRight: 10,
+  },
 });

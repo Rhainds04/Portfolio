@@ -1,8 +1,8 @@
 import { View, Platform, Text, Pressable, ImageBackground } from 'react-native';
 import { s } from './RhinoGameScreen.Style';
-import rhinoGame from './Game/rhinoGame.html';
+const rhinoGame = '/RhinoGameFiles/rhinoGame.html';
 import { useNavigation } from '@react-navigation/native';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useFonts } from 'expo-font';
 
 //NavBar GIF and PNG
@@ -83,18 +83,38 @@ export default function RhinoGame() {
 
   const [gameData, setGameData] = useState(null);
 
-  if (isWeb) {
-    useEffect(() => {
-      const handleMessage = event => {
-        console.log('Message received:', event.data);
-        if (event.data && event.data.player) {
-          setGameData(event.data);
-          console.log('Game data received');
-        }
-      };
-      window.addEventListener('message', handleMessage);
-    }, []);
-  }
+  const iframeRef = useRef(null);
+
+  // Messages from the Phaser game (health, power, score, skins...)
+  useEffect(() => {
+    if (!isWeb) return;
+    const handleMessage = event => {
+      if (event.data && event.data.player) {
+        setGameData({ ...event.data });
+      }
+    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, []);
+
+  // Commands to the game (skin, pause), then give the keyboard back to the game
+  const sendToGame = message => {
+    const frame = iframeRef.current;
+    if (!frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage(message, '*');
+    frame.focus();
+  };
+
+  const closeMenu = () => {
+    setMenuPageOpened(false);
+    setSettingsOpened(false);
+    setTrophyOpened(false);
+    setHowToPlayOpened(false);
+    setSkinOpened(false);
+    if (iframeRef.current) iframeRef.current.focus();
+  };
+
+  const gameState = gameData ? gameData.gameState : 'menu';
 
   return (
     <View style={s.container}>
@@ -134,6 +154,7 @@ export default function RhinoGame() {
         <View style={s.gameBoard}>
           {isWeb ? (
             <iframe
+              ref={iframeRef}
               src={rhinoGame}
               style={{
                 width: '100%',
@@ -236,97 +257,91 @@ export default function RhinoGame() {
             {menuPageOpened && settingsOpened ? (
               <View style={[s.sideMenuItem, s.sideMenuItem2]}>
                 <View style={[s.subMenuItem, s.greenBorder]}>
-                  <Pressable
-                    key={'settingsBackButton'}
-                    style={s.menuBackBtn}
-                    onPress={() => {
-                      setMenuPageOpened(false);
-                      setSettingsOpened(false);
-                    }}
-                    onHoverIn={() => setHoveredMenuIcon('settingsBackBtn')}
-                    onHoverOut={() => setHoveredMenuIcon(null)}
-                  >
-                    <Text
-                      style={
-                        hoveredMenuIcon === 'settingsBackBtn'
-                          ? s.whiteText
-                          : s.text
-                      }
+                  <SubMenuTitle
+                    title="Settings"
+                    id="settingsBackBtn"
+                    hovered={hoveredMenuIcon}
+                    setHovered={setHoveredMenuIcon}
+                    onBack={closeMenu}
+                  />
+                  <View style={s.subMenuContent}>
+                    <Pressable
+                      style={[
+                        s.menuButton,
+                        hoveredMenuIcon === 'pauseBtn' ? s.whiteBorder : s.greenBorder,
+                      ]}
+                      onPress={() => sendToGame({ type: 'togglePause' })}
+                      onHoverIn={() => setHoveredMenuIcon('pauseBtn')}
+                      onHoverOut={() => setHoveredMenuIcon(null)}
+                      disabled={gameState !== 'running' && gameState !== 'paused'}
                     >
-                      {'<'}
-                    </Text>
-                  </Pressable>
+                      <Text
+                        style={[
+                          hoveredMenuIcon === 'pauseBtn' ? s.whiteText : s.text,
+                          s.smallerText,
+                        ]}
+                      >
+                        {gameState === 'paused' ? 'Resume game' : 'Pause game'}
+                      </Text>
+                    </Pressable>
+                    <Text style={[s.text, s.smallerText]}>Controls</Text>
+                    <Text style={[s.text, s.smallText]}>Move: WASD or arrows</Text>
+                    <Text style={[s.text, s.smallText]}>Heal: SPACE (full power)</Text>
+                    <Text style={[s.text, s.smallText]}>Shield: E (full power)</Text>
+                    <Text style={[s.text, s.smallText]}>Pause: P or ESC</Text>
+                  </View>
                 </View>
               </View>
             ) : undefined}
             {menuPageOpened && trophyOpened ? (
               <View style={[s.sideMenuItem, s.sideMenuItem2]}>
                 <View style={[s.subMenuItem, s.greenBorder]}>
-                  <Pressable
-                    key={'trophyBackButton'}
-                    style={s.menuBackBtn}
-                    onPress={() => {
-                      setMenuPageOpened(false);
-                      setTrophyOpened(false);
-                    }}
-                    onHoverIn={() => setHoveredMenuIcon('trophyBackButton')}
-                    onHoverOut={() => setHoveredMenuIcon(null)}
-                  >
-                    <Text
-                      style={
-                        hoveredMenuIcon === 'trophyBackButton'
-                          ? s.whiteText
-                          : s.text
-                      }
-                    >
-                      {'<'}
+                  <SubMenuTitle
+                    title="Records"
+                    id="trophyBackButton"
+                    hovered={hoveredMenuIcon}
+                    setHovered={setHoveredMenuIcon}
+                    onBack={closeMenu}
+                  />
+                  <View style={s.subMenuContent}>
+                    <Text style={[s.text, s.smallerText]}>
+                      Best score: {gameData ? gameData.bestScore : 0}
                     </Text>
-                  </Pressable>
+                    <Text style={[s.text, s.smallerText]}>
+                      Best wave: {gameData ? gameData.bestWave : 0}
+                    </Text>
+                    <Text style={[s.text, s.smallText]}>
+                      Reach higher waves to unlock new skins!
+                    </Text>
+                  </View>
                 </View>
               </View>
             ) : undefined}
             {menuPageOpened && howToPlayOpened ? (
               <View style={[s.sideMenuItem, s.sideMenuItem2]}>
                 <View style={[s.subMenuItem, s.greenBorder]}>
-                  <View style={s.subMenuTitle}>
-                    <Pressable
-                      key={'howToPlayBackButton'}
-                      style={s.menuBackBtn}
-                      onPress={() => {
-                        setMenuPageOpened(false);
-                        setHowToPlayOpened(false);
-                      }}
-                      onHoverIn={() =>
-                        setHoveredMenuIcon('howToPlayBackButton')
-                      }
-                      onHoverOut={() => setHoveredMenuIcon(null)}
-                    >
-                      <Text
-                        style={
-                          hoveredMenuIcon === 'howToPlayBackButton'
-                            ? s.whiteText
-                            : s.text
-                        }
-                      >
-                        {'<'}
-                      </Text>
-                    </Pressable>
-                    <Text style={s.text}>How to Play </Text>
-                  </View>
+                  <SubMenuTitle
+                    title="How to Play"
+                    id="howToPlayBackButton"
+                    hovered={hoveredMenuIcon}
+                    setHovered={setHoveredMenuIcon}
+                    onBack={closeMenu}
+                  />
                   <View style={s.subMenuContent}>
-                    <Text style={[s.text, s.smallerText]}>
-                      1. Avoid all moving objects that appear on the board.
+                    <Text style={[s.text, s.smallText]}>
+                      1. Click the game, then press SPACE to start.
                     </Text>
-                    <Text style={[s.text, s.smallerText]}>
-                      2. Collect power-ups that spawn on the board.
+                    <Text style={[s.text, s.smallText]}>
+                      2. Dodge walls, bullets and lasers. Only the middle of the
+                      rhino can get hit!
                     </Text>
-                    <Text style={[s.text, s.smallerText]}>
-                      3. When your power meter is full, press E to become
-                      invulnerable or press Space to restore your health to
-                      maximum.
+                    <Text style={[s.text, s.smallText]}>
+                      3. Collect 3 orbs to fill your power. Then press SPACE to
+                      heal or E for a shield.
                     </Text>
-                    <Text style={[s.text, s.smallerText]}>
-                      4. Try to get the best score you can :{')'}
+                    <Text style={[s.text, s.smallText]}>
+                      4. Every wave is harder. Try to get the best score you can
+                      :{')'}
                     </Text>
                   </View>
                 </View>
@@ -335,32 +350,63 @@ export default function RhinoGame() {
             {menuPageOpened && skinOpened ? (
               <View style={[s.sideMenuItem, s.sideMenuItem2]}>
                 <View style={[s.subMenuItem, s.greenBorder]}>
-                  <Pressable
-                    key={'skinBackButton'}
-                    style={s.menuBackBtn}
-                    onPress={() => {
-                      setMenuPageOpened(false);
-                      setSkinOpened(false);
-                    }}
-                    onHoverIn={() => setHoveredMenuIcon('skinBackButton')}
-                    onHoverOut={() => setHoveredMenuIcon(null)}
-                  >
-                    <Text
-                      style={
-                        hoveredMenuIcon === 'skinBackButton'
-                          ? s.whiteText
-                          : s.text
-                      }
-                    >
-                      {'<'}
-                    </Text>
-                  </Pressable>
+                  <SubMenuTitle
+                    title="Skins"
+                    id="skinBackButton"
+                    hovered={hoveredMenuIcon}
+                    setHovered={setHoveredMenuIcon}
+                    onBack={closeMenu}
+                  />
+                  <View style={s.skinList}>
+                    {(gameData ? gameData.skins : []).map(skin => {
+                      const selected = gameData.skin === skin.id;
+                      const hovered = hoveredMenuIcon === 'skin-' + skin.id;
+                      return (
+                        <Pressable
+                          key={skin.id}
+                          style={[
+                            s.skinRow,
+                            selected || hovered ? s.whiteBorder : s.greenBorder,
+                            !skin.unlocked && s.lockedSkin,
+                          ]}
+                          disabled={!skin.unlocked}
+                          onPress={() => sendToGame({ type: 'setSkin', skin: skin.id })}
+                          onHoverIn={() => setHoveredMenuIcon('skin-' + skin.id)}
+                          onHoverOut={() => setHoveredMenuIcon(null)}
+                        >
+                          <View style={[s.skinSwatch, { backgroundColor: skin.color }]} />
+                          <Text style={[selected ? s.whiteText : s.text, s.smallText]}>
+                            {skin.unlocked
+                              ? skin.name + (selected ? ' (on)' : '')
+                              : skin.name + ' - wave ' + skin.unlockWave}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
                 </View>
               </View>
             ) : undefined}
           </View>
         ) : undefined}
       </View>
+    </View>
+  );
+}
+
+// Title row of a side menu page, with the '<' back button
+function SubMenuTitle({ title, id, hovered, setHovered, onBack }) {
+  return (
+    <View style={s.subMenuTitle}>
+      <Pressable
+        style={s.menuBackBtn}
+        onPress={onBack}
+        onHoverIn={() => setHovered(id)}
+        onHoverOut={() => setHovered(null)}
+      >
+        <Text style={hovered === id ? s.whiteText : s.text}>{'<'}</Text>
+      </Pressable>
+      <Text style={s.text}>{title}</Text>
     </View>
   );
 }

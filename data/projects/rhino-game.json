@@ -1,0 +1,33 @@
+{
+  "id": "rhino-game",
+  "title": "Rhino Game",
+  "summary": "A bullet-hell dodging game inspired by Undertale's fights, playable on this site.",
+  "description": "Dodge walls, bullets and lasers for as long as you can. Every wave uses a different attack pattern and gets harder than the last one.\n\nCollect power orbs to fill your power meter, then use it to heal or to get a shield. Reach higher waves to unlock new skins.",
+  "status": "done",
+  "languages": [
+    "JavaScript"
+  ],
+  "startDate": null,
+  "endDate": "2026-12-11",
+  "links": [
+    {
+      "label": "Play it",
+      "url": "/RhinoGame"
+    },
+    {
+      "label": "Code",
+      "url": "https://github.com/Rhainds04/Portfolio/tree/main/public/RhinoGameFiles"
+    }
+  ],
+  "images": [
+    "/projects/rhino-game/spiral.png",
+    "/projects/rhino-game/cover.png"
+  ],
+  "updates": [
+    {
+      "date": "2026-12-11",
+      "title": "5 wave types, skins and scores",
+      "text": "Added endless waves (walls, rain, snipers, spiral, lasers), smoother movement, a start and game over screen, best scores and unlockable skins."
+    }
+  ]
+}

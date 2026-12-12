@@ -1,136 +1,173 @@
-import { View, Text, Pressable, Platform, TextInput } from 'react-native';
+import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import React, { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import React, { useMemo, useState } from 'react';
 import { useFonts } from 'expo-font';
-import { useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './ProjectsScreen.Style';
-
+import NavBar from '../Shared/NavBar';
+import allProjects from '../../data/projects';
 import { NewProjectForm } from './NewProjectForm';
+import { ProjectCard } from './ProjectCard';
+import { ProjectDetail } from './ProjectDetail';
+import { LanguagePressable } from './LanguagePressable';
+import { STATUSES, matchesSearch, sortProjects } from './projectUtils';
+
+// The "+" (post generator) only exists while running the site on your PC
+const CAN_EDIT = __DEV__;
 
 export default function Projects() {
-  const navigation = useNavigation();
-
   useFonts({
     pixelFont: require('../../assets/fonts/Tiny5-Regular.ttf'),
   });
 
-  const isWeb = Platform.OS === 'web';
-
-  const navItems = [
-    { route: 'index', text: 'Home' },
-    { route: 'Future', text: 'Future' },
-    { route: 'Socials', text: 'Socials' },
-    { route: 'RhinoGame', text: 'RhinoGame' },
-  ];
-  const [currentNavIndex, setCurrentNavIndex] = useState(null);
+  const router = useRouter();
+  const { id: selectedId } = useLocalSearchParams();
 
   const [currentActionBtn, setCurrentActionBtn] = useState(null);
+  const [search, setSearch] = useState('');
+  const [filterOpened, setFilterOpened] = useState(false);
+  const [statusFilter, setStatusFilter] = useState([]);
+  const [languageFilter, setLanguageFilter] = useState([]);
+  const [form, setForm] = useState(null); // null, { project: null } (new) or { project } (edit)
 
-  const [formOpened, setFormOpened] = useState(null);
+  const projects = useMemo(() => sortProjects(allProjects), []);
+  const usedLanguages = useMemo(
+    () => [...new Set(projects.flatMap(p => p.languages || []))].sort(),
+    [projects]
+  );
+
+  const visibleProjects = projects.filter(
+    p =>
+      matchesSearch(p, search) &&
+      (statusFilter.length === 0 || statusFilter.includes(p.status)) &&
+      (languageFilter.length === 0 || (p.languages || []).some(l => languageFilter.includes(l)))
+  );
+
+  const selectedProject = projects.find(p => p.id === selectedId);
+  const filterCount = statusFilter.length + languageFilter.length;
+
+  const toggle = (list, setList, value) =>
+    setList(list.includes(value) ? list.filter(v => v !== value) : [...list, value]);
+
+  // The open project is in the URL (/Projects?id=rhino-game) so it can be shared
+  const openProject = id => router.setParams({ id });
+  const closeProject = () => router.setParams({ id: undefined });
+
+  const actionBtnStyle = name => [s.actionBtn, currentActionBtn === name && s.whiteBorder];
+  const actionIconStyle = name => [s.icon, currentActionBtn === name && s.whiteText];
+  const hoverProps = name => ({
+    onHoverIn: () => setCurrentActionBtn(name),
+    onHoverOut: () => setCurrentActionBtn(null),
+  });
+
+  let content;
+  if (form) {
+    content = <NewProjectForm initial={form.project} onClose={() => setForm(null)} />;
+  } else if (selectedProject) {
+    content = (
+      <ProjectDetail
+        project={selectedProject}
+        onBack={closeProject}
+        onEdit={CAN_EDIT ? () => setForm({ project: selectedProject }) : undefined}
+      />
+    );
+  } else {
+    content = (
+      <ScrollView contentContainerStyle={s.list}>
+        {visibleProjects.map(project => (
+          <ProjectCard key={project.id} project={project} onPress={() => openProject(project.id)} />
+        ))}
+        {visibleProjects.length === 0 ? (
+          <Text style={s.emptyText}>No project matches your search.</Text>
+        ) : null}
+      </ScrollView>
+    );
+  }
 
   return (
     <SafeAreaView style={s.mainContainer}>
-      <View style={s.navbar}>
-        {navItems.map((item, index) => (
-          <Pressable
-            key={index}
-            style={
-              currentNavIndex === index ? s.navBarItemHovered : s.navBarItem
-            }
-            onPress={() => navigation.navigate(item.route)}
-            onHoverIn={() => setCurrentNavIndex(index)}
-            onHoverOut={() => setCurrentNavIndex(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                currentNavIndex === index ? [s.whiteText, s.hoveredText] : null,
-              ]}
-            >
-              {item.text}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <NavBar current="/Projects" />
       <View style={s.pageContent}>
-        <View style={s.sideBarActions}>
-          <View style={{ flexDirection: 'row' }}>
-            <TextInput style={s.searchBar}></TextInput>
-            <Pressable
-              style={[
-                s.SearchBtn,
-                currentActionBtn === 'searchBtn'
-                  ? { borderColor: 'white' }
-                  : undefined,
-              ]}
-              onHoverIn={() => setCurrentActionBtn('searchBtn')}
-              onHoverOut={() => setCurrentActionBtn(null)}
-            >
-              <Icon
-                style={[
-                  s.icon,
-                  currentActionBtn === 'searchBtn'
-                    ? { color: 'white' }
-                    : undefined,
-                ]}
-                name="search"
-                size={24}
-              />
-            </Pressable>
-            <Pressable
-              style={[
-                s.filterBtn,
-                currentActionBtn === 'filterBtn'
-                  ? { borderColor: 'white' }
-                  : undefined,
-              ]}
-              onHoverIn={() => setCurrentActionBtn('filterBtn')}
-              onHoverOut={() => setCurrentActionBtn(null)}
-            >
-              <Icon
-                style={[
-                  s.icon,
-                  currentActionBtn === 'filterBtn'
-                    ? { color: 'white' }
-                    : undefined,
-                ]}
-                name="filter-list-alt"
-                size={24}
-              />
-            </Pressable>
-          </View>
-          <View>
-            <Pressable
-              style={[
-                s.addBtn,
-                currentActionBtn === 'addBtn'
-                  ? { borderColor: 'white' }
-                  : undefined,
-              ]}
-              onPress={() =>
-                formOpened ? setFormOpened(null) : setFormOpened(true)
-              }
-              onHoverIn={() => setCurrentActionBtn('addBtn')}
-              onHoverOut={() => setCurrentActionBtn(null)}
-            >
-              <Icon
-                style={[
-                  s.icon,
-                  currentActionBtn === 'addBtn'
-                    ? { color: 'white' }
-                    : undefined,
-                ]}
-                name={formOpened ? 'close' : 'add'}
-                size={24}
-              />
-            </Pressable>
-          </View>
-        </View>
-        <View style={s.mainContent}>
-          {formOpened ? <NewProjectForm /> : undefined}
-        </View>
+        {!form && !selectedProject ? (
+          <>
+            <View style={s.sideBarActions}>
+              <View style={s.row}>
+                <TextInput
+                  style={s.searchBar}
+                  value={search}
+                  onChangeText={setSearch}
+                  placeholder="Search..."
+                  placeholderTextColor="#1f7a0b"
+                />
+                <Pressable style={actionBtnStyle('searchBtn')} {...hoverProps('searchBtn')}>
+                  <Icon style={actionIconStyle('searchBtn')} name="search" size={24} />
+                </Pressable>
+                <Pressable
+                  style={[actionBtnStyle('filterBtn'), filterOpened && s.whiteBorder]}
+                  onPress={() => setFilterOpened(!filterOpened)}
+                  {...hoverProps('filterBtn')}
+                >
+                  <Icon
+                    style={[actionIconStyle('filterBtn'), filterOpened && s.whiteText]}
+                    name="filter-list-alt"
+                    size={24}
+                  />
+                  {filterCount > 0 ? <Text style={s.filterCount}>{filterCount}</Text> : null}
+                </Pressable>
+              </View>
+              {CAN_EDIT ? (
+                <Pressable
+                  style={actionBtnStyle('addBtn')}
+                  onPress={() => setForm({ project: null })}
+                  {...hoverProps('addBtn')}
+                >
+                  <Icon style={actionIconStyle('addBtn')} name="add" size={24} />
+                </Pressable>
+              ) : null}
+            </View>
+
+            {filterOpened ? (
+              <View style={s.filterPanel}>
+                <View style={s.rowWrap}>
+                  {STATUSES.map(status => (
+                    <LanguagePressable
+                      key={status.id}
+                      languageName={status.label}
+                      selected={statusFilter.includes(status.id)}
+                      onPress={() => toggle(statusFilter, setStatusFilter, status.id)}
+                      small
+                    />
+                  ))}
+                </View>
+                <View style={s.rowWrap}>
+                  {usedLanguages.map(language => (
+                    <LanguagePressable
+                      key={language}
+                      languageName={language}
+                      selected={languageFilter.includes(language)}
+                      onPress={() => toggle(languageFilter, setLanguageFilter, language)}
+                      small
+                    />
+                  ))}
+                  {filterCount > 0 ? (
+                    <Pressable
+                      onPress={() => {
+                        setStatusFilter([]);
+                        setLanguageFilter([]);
+                      }}
+                    >
+                      <Text style={s.clearText}>clear</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
+              </View>
+            ) : null}
+          </>
+        ) : null}
+
+        <View style={s.mainContent}>{content}</View>
       </View>
     </SafeAreaView>
   );
