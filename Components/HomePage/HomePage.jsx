@@ -1,29 +1,19 @@
-import {
-  Text,
-  TextInput,
-  ImageBackground,
-  Image,
-  View,
-  Pressable,
-  Platform,
-} from 'react-native';
+import { ImageBackground, View, Pressable, Platform } from 'react-native';
 import React, { useState } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
-import * as ImagePicker from 'expo-image-picker';
-import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './HomePage.style';
 
 //GIF and PNG
 import rhinoGameHomePage from '../../assets/HomePage/RhinoGameHomePage.gif';
-import loginHomePage from '../../assets/HomePage/LoginHomePage.gif';
+import aboutHomePage from '../../assets/HomePage/AboutHomePage.gif';
 import socialsHomePage from '../../assets/HomePage/SocialsHomePage.gif';
 import futureHomePage from '../../assets/HomePage/FutureHomePage.gif';
 import projectsHomePage from '../../assets/HomePage/ProjectsHomePage.gif';
 import rhinoGameHomePageHover from '../../assets/HomePage/RhinoGameHomePageHover.png';
-import loginHomePageHover from '../../assets/HomePage/LoginHomePageHover.png';
+import aboutHomePageHover from '../../assets/HomePage/AboutHomePageHover.png';
 import socialsHomePageHover from '../../assets/HomePage/SocialsHomePageHover.png';
 import futureHomePageHover from '../../assets/HomePage/FutureHomePageHover.png';
 import projectsHomePageHover from '../../assets/HomePage/ProjectsHomePageHover.png';
@@ -37,200 +27,6 @@ export default function HomePage() {
 
   const isWeb = Platform.OS === 'web';
   const [hoveredIndex, setHoveredIndex] = useState(null);
-
-  const [isFormOpened, setIsFormOpened] = useState(false);
-  const [isLoginForm, setIsLoginForm] = useState(false);
-  const [currentFormBtn, setCurrentFormBtn] = useState(null);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-  });
-
-  const handleChanges = (field, value) => {
-    setFormData({
-      ...formData,
-      [field]: value,
-    });
-  };
-
-  const handleSubmit = () => {
-    console.log('hello');
-  };
-
-  const MyForm = React.memo(() => {
-    const [imageUri, setImageUri] = useState(null);
-
-    const selectImage = async () => {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: 1,
-      });
-
-      if (result.canceled) {
-        console.log('User cancelled image picker');
-      } else if (result.assets && result.assets.length > 0) {
-        const uri = result.assets[0].uri;
-        setImageUri(uri);
-        handleChanges('profileImage', uri);
-      } else {
-        console.log('No image selected or something went wrong');
-      }
-    };
-
-    return (
-      <View style={s.formContainer}>
-        <View style={s.formSelectionBtnBox}>
-          <Pressable
-            onPress={() => {
-              setIsFormOpened(false);
-              setCurrentFormBtn(null);
-            }}
-            onHoverIn={() => setCurrentFormBtn('backBtn')}
-            onHoverOut={() => setCurrentFormBtn(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                s.goBackBtn,
-                currentFormBtn === 'backBtn' ? { color: 'white' } : null,
-              ]}
-            >
-              {'<'}
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[
-              s.formSelectionBtn,
-              isLoginForm ? { backgroundColor: '#39FF14' } : null,
-              currentFormBtn === 'Login' ? { borderColor: 'white' } : null,
-            ]}
-            onPress={() => setIsLoginForm(true)}
-            onHoverIn={() => setCurrentFormBtn('Login')}
-            onHoverOut={() => setCurrentFormBtn(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                isLoginForm ? { color: 'white' } : null,
-                currentFormBtn === 'Login' ? { color: 'white' } : null,
-              ]}
-            >
-              Login
-            </Text>
-          </Pressable>
-          <Pressable
-            style={[
-              s.formSelectionBtn,
-              isLoginForm ? null : { backgroundColor: '#39FF14' },
-              currentFormBtn === 'Signup' ? { borderColor: 'white' } : null,
-            ]}
-            onPress={() => setIsLoginForm(false)}
-            onHoverIn={() => setCurrentFormBtn('Signup')}
-            onHoverOut={() => setCurrentFormBtn(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                isLoginForm ? null : { color: 'white' },
-                currentFormBtn === 'Signup' ? { color: 'white' } : null,
-              ]}
-            >
-              Signup
-            </Text>
-          </Pressable>
-        </View>
-        <View style={{ flexDirection: 'row', flex: 1 }}>
-          <View style={s.fieldContainer}>
-            {isLoginForm ? undefined : (
-              <View>
-                <Text style={s.text}>Name:</Text>
-                <TextInput
-                  style={s.textField}
-                  value={formData.name}
-                  onChangeText={text => handleChanges('name', text)}
-                  placeholder="Enter your name"
-                />
-              </View>
-            )}
-            <View>
-              <Text style={s.text}>Email:</Text>
-              <TextInput
-                style={s.textField}
-                value={formData.email}
-                onChangeText={text => handleChanges('email', text)}
-                placeholder="Enter your email"
-                keyboardType="email-address"
-              />
-            </View>
-            <View>
-              <Text style={s.text}>Password:</Text>
-              <TextInput
-                style={s.textField}
-                value={formData.password}
-                onChangeText={text => handleChanges('password', text)}
-                placeholder="Enter your password"
-              />
-            </View>
-          </View>
-          {isLoginForm ? null : (
-            <View style={s.imageUploadContainer}>
-              <Text style={s.text}>Profile Image:</Text>
-              <Pressable
-                style={[
-                  s.imageSelectBtn,
-                  currentFormBtn === 'ImageSelect'
-                    ? { borderColor: 'white' }
-                    : null,
-                ]}
-                onPress={selectImage}
-                onHoverIn={() => setCurrentFormBtn('ImageSelect')}
-                onHoverOut={() => setCurrentFormBtn(null)}
-              >
-                <Text
-                  style={[
-                    s.text,
-                    currentFormBtn === 'ImageSelect'
-                      ? { color: 'white' }
-                      : null,
-                  ]}
-                >
-                  {imageUri ? 'Change Image' : 'Select Image'}
-                </Text>
-              </Pressable>
-              {imageUri && (
-                <Image
-                  style={{ width: 200, height: 200, borderRadius: 10 }}
-                  source={{ uri: imageUri }}
-                />
-              )}
-            </View>
-          )}
-        </View>
-        <View style={s.submitBtnContainer}>
-          <Pressable
-            style={[
-              s.submitBtn,
-              currentFormBtn === 'Submit' ? { borderColor: 'white' } : null,
-            ]}
-            onPress={handleSubmit}
-            onHoverIn={() => setCurrentFormBtn('Submit')}
-            onHoverOut={() => setCurrentFormBtn(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                currentFormBtn === 'Submit' ? { color: 'white' } : null,
-              ]}
-            >
-              Submit
-            </Text>
-          </Pressable>
-        </View>
-      </View>
-    );
-  });
 
   return (
     <SafeAreaView style={[s.mainContainer, s.pageStyle]}>
@@ -330,30 +126,21 @@ export default function HomePage() {
         <View
           style={[
             s.container,
-            hoveredIndex === 'Login' ? s.whiteBorder : s.greenBorder,
-            hoveredIndex === 'Login' ? undefined : s.withMargin,
+            hoveredIndex === 'About' ? s.whiteBorder : s.greenBorder,
+            hoveredIndex === 'About' ? undefined : s.withMargin,
           ]}
         >
-          {isFormOpened ? (
-            <MyForm style={s.box} />
-          ) : (
-            <Pressable
-              style={s.box}
-              onPress={() => {
-                setIsFormOpened(true);
-                setHoveredIndex(null);
-              }}
-              onHoverIn={isWeb ? () => setHoveredIndex('Login') : undefined}
-              onHoverOut={isWeb ? () => setHoveredIndex(null) : undefined}
-            >
-              <ImageBackground
-                source={
-                  hoveredIndex === 'Login' ? loginHomePageHover : loginHomePage
-                }
-                style={s.backgroundImage}
-              />
-            </Pressable>
-          )}
+          <Pressable
+            style={s.box}
+            onPress={() => navigation.navigate('About')}
+            onHoverIn={isWeb ? () => setHoveredIndex('About') : undefined}
+            onHoverOut={isWeb ? () => setHoveredIndex(null) : undefined}
+          >
+            <ImageBackground
+              source={hoveredIndex === 'About' ? aboutHomePageHover : aboutHomePage}
+              style={s.backgroundImage}
+            />
+          </Pressable>
         </View>
       </View>
     </SafeAreaView>

@@ -27,6 +27,7 @@ export default function Socials() {
     { route: 'Future', text: 'Future' },
     { route: 'Projects', text: 'Projects' },
     { route: 'RhinoGame', text: 'RhinoGame' },
+    { route: 'About', text: 'About' },
   ];
 
   const [currentNavIndex, setCurrentNavIndex] = useState(null);

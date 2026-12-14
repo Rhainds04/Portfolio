@@ -8,6 +8,7 @@ const PAGES = [
   { route: '/Projects', text: 'Projects' },
   { route: '/Socials', text: 'Socials' },
   { route: '/RhinoGame', text: 'RhinoGame' },
+  { route: '/About', text: 'About' },
 ];
 
 // Top navigation bar; `current` is the page we're on (it's hidden from the list)
