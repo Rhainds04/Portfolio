@@ -23,4 +23,11 @@ export const s = StyleSheet.create({
   list: {
     width: '70%',
   },
+  titlePhone: {
+    fontSize: 44,
+  },
+  listPhone: {
+    width: '100%',
+    paddingHorizontal: 8,
+  },
 });

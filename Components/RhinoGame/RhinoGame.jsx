@@ -1,4 +1,13 @@
-import { View, Platform, Text, Pressable, ImageBackground } from 'react-native';
+import {
+  View,
+  Platform,
+  Text,
+  Pressable,
+  ImageBackground,
+  ScrollView,
+  useWindowDimensions,
+} from 'react-native';
+import NavBar from '../Shared/NavBar';
 import { s } from './RhinoGameScreen.Style';
 const rhinoGame = '/RhinoGameFiles/rhinoGame.html';
 import { useNavigation } from '@react-navigation/native';
@@ -8,6 +17,13 @@ import { useFonts } from 'expo-font';
 //NavBar GIF and PNG
 import HomePageMenuItemGif from '../../assets/imagesRhinoGame/HomePageMenuItem.gif';
 import HomePageMenuItemHoverImage from '../../assets/imagesRhinoGame/HomePageMenuItemHover.png';
+import ProjectMenuItemGif from '../../assets/imagesRhinoGame/ProjectPageMenuItem.gif';
+import ProjectMenuItemHoverImage from '../../assets/imagesRhinoGame/ProjectPageMenuItemHover.png';
+import AboutMenuItemGif from '../../assets/imagesRhinoGame/AboutPageMenuItem.gif';
+import AboutMenuItemHoverImage from '../../assets/imagesRhinoGame/AboutPageMenuItemHover.png';
+import MenuItemTemplateGif from '../../assets/imagesRhinoGame/MenuItemTemplate.gif';
+import MenuItemHoverTemplateGif from '../../assets/imagesRhinoGame/MenuItemHoverTemplate.png';
+
 
 //Game PNG
 import playerHealth0 from '../../assets/imagesRhinoGame/playerHealth/playerHealth1.png';
@@ -47,9 +63,18 @@ export default function RhinoGame() {
       gif: HomePageMenuItemGif,
       image: HomePageMenuItemHoverImage,
     },
-    { route: 'Future' },
-    { route: 'Projects' },
-    { route: 'Socials' },
+    { route: 'Projects',
+      gif: ProjectMenuItemGif,
+      image: ProjectMenuItemHoverImage,
+     },
+    { route: 'About',
+      gif: AboutMenuItemGif,
+      image: AboutMenuItemHoverImage,
+     },
+    { route: 'Socials',
+      gif: MenuItemTemplateGif,
+      image: MenuItemHoverTemplateGif,
+     },
   ];
 
   const gameMenuItems = [
@@ -116,63 +141,27 @@ export default function RhinoGame() {
 
   const gameState = gameData ? gameData.gameState : 'menu';
 
-  return (
-    <View style={s.container}>
-      {isWeb ? (
-        <View style={s.navigationContainer}>
-          <View style={[s.navigationItem, { height: '15%', width: '110%' }]}>
-            <Text
-              style={[
-                s.title,
-                { textAlign: 'center', fontSize: 75, fontWeight: '500' },
-              ]}
-            >
-              RHINO GAME
-            </Text>
-          </View>
-          {navItems.map((item, index) => (
-            <Pressable
-              key={item.route}
-              style={[
-                s.navigationItem,
-                hoveredIndex === index ? s.whiteBorder : s.greenBorder,
-                hoveredIndex === index && s.hoveredItem,
-              ]}
-              onPress={() => navigation.navigate(item.route)}
-              onHoverIn={isWeb ? () => setHoveredIndex(index) : undefined}
-              onHoverOut={isWeb ? () => setHoveredIndex(null) : undefined}
-            >
-              <ImageBackground
-                source={hoveredIndex === index ? item.image : item.gif}
-                style={s.backgroundImage}
-              ></ImageBackground>
-            </Pressable>
-          ))}
-        </View>
-      ) : undefined}
-      <View style={s.gameContainer}>
-        <View style={s.gameBoard}>
-          {isWeb ? (
-            <iframe
-              ref={iframeRef}
-              src={rhinoGame}
-              style={{
-                width: '100%',
-                height: '100%',
-                border: '3px solid #39FF14',
-              }}
-              scrolling="no"
-              title="Phaser Game"
-            />
-          ) : (
-            <View style={s.mobileContent}>
-              <Text style={s.text}>This game is not available on mobile.</Text>
-              {/* Vous pouvez ajouter d'autres composants ou contenus ici pour mobile */}
-            </View>
-          )}
-        </View>
-        {isWeb ? (
-          <View style={s.sideMenuContainer}>
+  // On phones: game on top (with its own HUD), menus under it
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const isPhone = isWeb && screenWidth < 820;
+
+  const gameFrame = (
+    <iframe
+      ref={iframeRef}
+      src={isPhone ? rhinoGame + '?mobile=1' : rhinoGame}
+      style={{
+        width: '100%',
+        height: '100%',
+        border: '3px solid #39FF14',
+        boxSizing: 'border-box',
+        touchAction: 'none',
+      }}
+      scrolling="no"
+      title="Phaser Game"
+    />
+  );
+
+  const statusPanel = (
             <View style={[s.sideMenuItem, s.gameStatus]}>
               <View style={s.gameStatusImages}>
                 <View style={s.backgroundImage}>
@@ -218,6 +207,10 @@ export default function RhinoGame() {
                 </Text>
               </View>
             </View>
+  );
+
+  const menus = (
+    <>
             {!menuPageOpened ? (
               <View style={[s.sideMenuItem, s.sideMenuItem2, s.gridContainer]}>
                 {gameMenuItems.map((item, index) => (
@@ -387,6 +380,72 @@ export default function RhinoGame() {
                 </View>
               </View>
             ) : undefined}
+    </>
+  );
+
+  if (isPhone) {
+    return (
+      <View style={s.phoneContainer}>
+        <NavBar current="/RhinoGame" />
+        <ScrollView contentContainerStyle={s.phoneContent}>
+          <View style={[s.phoneGame, { height: Math.max(420, screenHeight - 170) }]}>
+            {gameFrame}
+          </View>
+          <View style={s.phoneMenus}>{menus}</View>
+        </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <View style={s.container}>
+      {isWeb ? (
+        <View style={s.navigationContainer}>
+          <View style={[s.navigationItem, { height: '15%', width: '110%' }]}>
+            <Text
+              style={[
+                s.title,
+                { textAlign: 'center', fontSize: 75, fontWeight: '500' },
+              ]}
+            >
+              RHINO GAME
+            </Text>
+          </View>
+          {navItems.map((item, index) => (
+            <Pressable
+              key={item.route}
+              style={[
+                s.navigationItem,
+                hoveredIndex === index ? s.whiteBorder : s.greenBorder,
+                hoveredIndex === index && s.hoveredItem,
+              ]}
+              onPress={() => navigation.navigate(item.route)}
+              onHoverIn={isWeb ? () => setHoveredIndex(index) : undefined}
+              onHoverOut={isWeb ? () => setHoveredIndex(null) : undefined}
+            >
+              <ImageBackground
+                source={hoveredIndex === index ? item.image : item.gif}
+                style={s.backgroundImage}
+              ></ImageBackground>
+            </Pressable>
+          ))}
+        </View>
+      ) : undefined}
+      <View style={s.gameContainer}>
+        <View style={s.gameBoard}>
+          {isWeb ? (
+            gameFrame
+          ) : (
+            <View style={s.mobileContent}>
+              <Text style={s.text}>This game is not available on mobile.</Text>
+              {/* Vous pouvez ajouter d'autres composants ou contenus ici pour mobile */}
+            </View>
+          )}
+        </View>
+        {isWeb ? (
+          <View style={s.sideMenuContainer}>
+            {statusPanel}
+            {menus}
           </View>
         ) : undefined}
       </View>

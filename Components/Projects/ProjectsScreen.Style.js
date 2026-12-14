@@ -300,4 +300,29 @@ export const s = StyleSheet.create({
     padding: 10,
     marginVertical: 8,
   },
+
+  // Phone layout
+  fullWidthPhone: {
+    width: '100%',
+    paddingHorizontal: 8,
+  },
+  searchBarPhone: {
+    minWidth: 0,
+  },
+  cardPhone: {
+    flexDirection: 'column',
+  },
+  cardImagePhone: {
+    width: '100%',
+    height: 170,
+    marginRight: 0,
+    marginBottom: 8,
+  },
+  detailTitlePhone: {
+    fontSize: 30,
+  },
+  galleryImagePhone: {
+    width: 300,
+    height: 190,
+  },
 });

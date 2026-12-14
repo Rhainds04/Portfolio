@@ -1,6 +1,7 @@
 import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
+import useIsPhone from './useIsPhone';
 
 const PAGES = [
   { route: '/', text: 'Home' },
@@ -15,18 +16,28 @@ const PAGES = [
 export default function NavBar({ current }) {
   const router = useRouter();
   const [hovered, setHovered] = useState(null);
+  const isPhone = useIsPhone();
 
   return (
     <View style={styles.navbar}>
       {PAGES.filter(page => page.route !== current).map(page => (
         <Pressable
           key={page.route}
-          style={hovered === page.route ? styles.itemHovered : styles.item}
+          style={[
+            hovered === page.route ? styles.itemHovered : styles.item,
+            isPhone && styles.itemPhone,
+          ]}
           onPress={() => router.navigate(page.route)}
           onHoverIn={() => setHovered(page.route)}
           onHoverOut={() => setHovered(null)}
         >
-          <Text style={[styles.text, hovered === page.route && styles.textHovered]}>
+          <Text
+            style={[
+              styles.text,
+              hovered === page.route && styles.textHovered,
+              isPhone && styles.textPhone,
+            ]}
+          >
             {page.text}
           </Text>
         </Pressable>
@@ -58,5 +69,13 @@ const styles = StyleSheet.create({
   textHovered: {
     color: 'white',
     fontSize: 28,
+  },
+  itemPhone: {
+    margin: 0,
+  },
+  textPhone: {
+    fontSize: 18,
+    paddingHorizontal: 7,
+    paddingVertical: 8,
   },
 });

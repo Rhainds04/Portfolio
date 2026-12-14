@@ -1,50 +1,44 @@
-# Welcome to your Expo app 👋
+# Rhino's Portfolio
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+My personal portfolio: a pixel-art website made with **React Native + Expo** (it runs on the web, on computers and phones).
 
-## Get started
+- **Projects**: a blog of my projects, with progress updates
+- **Future**: what I want to build and learn next
+- **Rhino Game**: a bullet-hell dodging game inspired by Undertale's fights, made with **Phaser** (keyboard or touch controls)
+- **Socials** and **About**
 
-1. Install dependencies
+All the pixel art is drawn by me (except a few placeholders).
 
-   ```bash
-   npm install
-   ```
+## Run it on your computer
 
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need [Node.js](https://nodejs.org) (version 20 or newer).
 
 ```bash
-npm run reset-project
+npm install
+npx expo start --web
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Then open http://localhost:8081. To try it on your phone, open `http://<your-computer's-IP>:8081` on the same Wi-Fi.
 
-## Learn more
+## Add a project post
 
-To learn more about developing your project with Expo, look at the following resources:
+Projects are `.json` files in [`data/projects/`](data/projects/README.md). While the site runs on your computer (at `localhost`), the **+** button on the Projects page generates the file for you. Visitors never see that button.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Folders
 
-## Join the community
+| Folder | What's inside |
+| --- | --- |
+| `app/` | The pages (one file per page) and the HTML around them |
+| `Components/` | The code and styles of each page |
+| `data/projects/` | The project posts |
+| `assets/` | Pixel art, fonts, icons |
+| `public/RhinoGameFiles/` | Rhino Game (Phaser): scenes, player, enemies, waves |
+| `public/projects/` | Images of the project posts |
 
-Join our community of developers creating universal apps.
+## Build the website
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo export --platform web
+```
+
+The finished site goes in `dist/`, ready to put online.

@@ -63,4 +63,25 @@ export const s = StyleSheet.create({
     padding: 5,
     fontFamily: 'pixelFont',
   },
+  linkRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
+  // Phone layout
+  cardPhone: {
+    width: '100%',
+    maxWidth: 650,
+    height: 110,
+    marginVertical: 12,
+    marginHorizontal: 0,
+    paddingHorizontal: 10,
+  },
+  logoPhone: {
+    width: 80,
+    height: 80,
+  },
+  cardTextPhone: {
+    fontSize: 18,
+  },
 });

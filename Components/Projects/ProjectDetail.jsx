@@ -1,11 +1,13 @@
 import { View, Text, Pressable, Image, ScrollView, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
+import Head from 'expo-router/head';
 import React, { useState } from 'react';
 import Icon from '@expo/vector-icons/MaterialIcons';
 import { s } from './ProjectsScreen.Style';
 import { StatusBadge } from './StatusBadge';
 import { LanguagePressable } from './LanguagePressable';
 import { dateRange, formatDate } from './projectUtils';
+import useIsPhone from '../Shared/useIsPhone';
 
 const HoverButton = ({ icon, label, onPress }) => {
   const [hovered, setHovered] = useState(false);
@@ -24,6 +26,7 @@ const HoverButton = ({ icon, label, onPress }) => {
 
 export const ProjectDetail = ({ project, onBack, onEdit }) => {
   const router = useRouter();
+  const isPhone = useIsPhone();
   const dates = dateRange(project);
   const paragraphs = (project.description || '').split(/\n\s*\n/).filter(p => p.trim());
   const updates = [...(project.updates || [])].sort((a, b) =>
@@ -38,13 +41,17 @@ export const ProjectDetail = ({ project, onBack, onEdit }) => {
 
   return (
     <ScrollView contentContainerStyle={s.detail}>
+      <Head>
+        <title>{project.title + ' · Rhino'}</title>
+        {project.summary ? <meta name="description" content={project.summary} /> : null}
+      </Head>
       <View style={s.rowBetween}>
         <HoverButton icon="arrow-back" label="Back" onPress={onBack} />
         {onEdit ? <HoverButton icon="edit" label="Edit" onPress={onEdit} /> : null}
       </View>
 
       <View style={s.rowWrap}>
-        <Text style={s.detailTitle}>{project.title}</Text>
+        <Text style={[s.detailTitle, isPhone && s.detailTitlePhone]}>{project.title}</Text>
         <StatusBadge status={project.status} />
       </View>
       {dates ? <Text style={s.dateText}>{dates}</Text> : null}
@@ -61,7 +68,12 @@ export const ProjectDetail = ({ project, onBack, onEdit }) => {
       {(project.images || []).length > 0 ? (
         <ScrollView horizontal style={s.gallery}>
           {project.images.map(image => (
-            <Image key={image} source={{ uri: image }} style={s.galleryImage} resizeMode="contain" />
+            <Image
+              key={image}
+              source={{ uri: image }}
+              style={[s.galleryImage, isPhone && s.galleryImagePhone]}
+              resizeMode="contain"
+            />
           ))}
         </ScrollView>
       ) : null}

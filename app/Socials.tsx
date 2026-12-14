@@ -1,5 +1,13 @@
+import Head from 'expo-router/head';
 import Socials from '../Components/Socials/Socials';
 
 export default function SocialsScreen() {
-  return <Socials />;
+  return (
+    <>
+      <Head>
+        <title>Socials · Rhino</title>
+      </Head>
+      <Socials />
+    </>
+  );
 }

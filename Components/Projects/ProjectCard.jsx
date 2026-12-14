@@ -5,23 +5,29 @@ import { s } from './ProjectsScreen.Style';
 import { StatusBadge } from './StatusBadge';
 import { LanguagePressable } from './LanguagePressable';
 import { dateRange } from './projectUtils';
+import useIsPhone from '../Shared/useIsPhone';
 
 export const ProjectCard = ({ project, onPress }) => {
   const [hovered, setHovered] = useState(false);
+  const isPhone = useIsPhone();
   const cover = project.images && project.images[0];
   const dates = dateRange(project);
 
   return (
     <Pressable
-      style={[s.card, hovered && s.whiteBorder]}
+      style={[s.card, isPhone && s.cardPhone, hovered && s.whiteBorder]}
       onPress={onPress}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
     >
       {cover ? (
-        <Image source={{ uri: cover }} style={s.cardImage} resizeMode="cover" />
+        <Image
+          source={{ uri: cover }}
+          style={[s.cardImage, isPhone && s.cardImagePhone]}
+          resizeMode="cover"
+        />
       ) : (
-        <View style={[s.cardImage, s.cardImageEmpty]}>
+        <View style={[s.cardImage, isPhone && s.cardImagePhone, s.cardImageEmpty]}>
           <Icon name="memory" size={40} style={s.icon} />
         </View>
       )}

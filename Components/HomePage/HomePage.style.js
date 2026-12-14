@@ -57,4 +57,22 @@ export const s = StyleSheet.create({
     margin: 5,
   },
 
+  // Phone layout
+  phoneContainer: {
+    flex: 1,
+    backgroundColor: 'black',
+  },
+  phoneContent: {
+    padding: 8,
+  },
+  phoneRow: {
+    flexDirection: 'row',
+  },
+  phoneColumn: {
+    flex: 1,
+  },
+  phoneTile: {
+    borderWidth: 3,
+    overflow: 'hidden',
+  },
 });

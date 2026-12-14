@@ -22,6 +22,16 @@ class EnemySpawner {
     return this.scene.scale.height;
   }
 
+  // Screen-size factors: the game was tuned on a ~560px-wide area.
+  // On a small phone screen, bullets are a bit slower and less dense so it stays fair.
+  get sizeFactor() {
+    return Phaser.Math.Clamp(Math.min(this.width, this.height) / 560, 0.7, 1.2);
+  }
+
+  get widthFactor() {
+    return Phaser.Math.Clamp(this.width / 560, 0.6, 1.6);
+  }
+
   // 1.0 on wave 1, +10% per wave, capped so it stays playable
   difficulty() {
     return Math.min(1 + (this.wavesCount - 1) * 0.1, 2.2);
@@ -97,7 +107,7 @@ class EnemySpawner {
 
   // Walls scroll in from the right with a gap to slip through
   *wallsWave(d) {
-    const speed = 150 * d;
+    const speed = 150 * d * Math.max(this.widthFactor, 0.75);
     const gap = Math.max(120, 210 - (d - 1) * 80);
     const count = Math.round(7 + 4 * d);
     let center = this.height / 2;
@@ -130,11 +140,11 @@ class EnemySpawner {
   // Bullets fall from the top
   *rainWave(d) {
     const duration = 11000;
-    const interval = Math.max(110, 320 / d);
+    const interval = Math.max(110, 320 / d) / this.widthFactor; // fewer drops on narrow screens
     for (let t = 0; t < duration; t += interval) {
       const x = Phaser.Math.Between(10, this.width - 10);
       const angle = Math.PI / 2 + Phaser.Math.FloatBetween(-0.2, 0.2);
-      this.bullet(x, -10, angle, Phaser.Math.Between(120, 170) * d);
+      this.bullet(x, -10, angle, Phaser.Math.Between(120, 170) * d * this.sizeFactor);
       yield interval;
     }
   }
@@ -142,7 +152,7 @@ class EnemySpawner {
   // A red marker blinks on an edge, then fires a burst at the player
   *aimedWave(d) {
     const shots = Math.round(6 + 3 * d);
-    const speed = 190 * d;
+    const speed = 190 * d * this.sizeFactor;
     const spread = d > 1.4 ? [-0.3, -0.15, 0, 0.15, 0.3] : [-0.18, 0, 0.18];
 
     for (let i = 0; i < shots; i++) {
@@ -166,7 +176,7 @@ class EnemySpawner {
     for (let tries = 0; tries < 20; tries++) {
       x = Phaser.Math.Between(60, this.width - 60);
       y = Phaser.Math.Between(60, this.height - 60);
-      if (Phaser.Math.Distance.Between(x, y, player.x, player.y) > 220) break;
+      if (Phaser.Math.Distance.Between(x, y, player.x, player.y) > 220 * this.sizeFactor) break;
     }
 
     const turret = this.scene.add.image(x, y, 'emitter').setAlpha(0);
@@ -176,7 +186,7 @@ class EnemySpawner {
 
     const arms = d > 1.5 ? 4 : 3;
     const interval = Math.max(140, 260 / d);
-    const speed = 110 * d;
+    const speed = 110 * d * this.sizeFactor;
     let angle = 0;
     for (let t = 0; t < 9000; t += interval) {
       for (let a = 0; a < arms; a++) {

@@ -8,6 +8,8 @@ import React, { useState } from 'react';
 import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './SocialsScreen.Style';
+import NavBar from '../Shared/NavBar';
+import useIsPhone from '../Shared/useIsPhone';
 
 //images
 import instagramLogo from '../../assets/Socials/instagramLogo.png';
@@ -21,16 +23,9 @@ export default function Socials() {
   });
 
   const isWeb = Platform.OS === 'web';
-
-  const navItems = [
-    { route: 'index', text: 'Home' },
-    { route: 'Future', text: 'Future' },
-    { route: 'Projects', text: 'Projects' },
-    { route: 'RhinoGame', text: 'RhinoGame' },
-    { route: 'About', text: 'About' },
-  ];
-
-  const [currentNavIndex, setCurrentNavIndex] = useState(null);
+  const isPhone = useIsPhone();
+  const compact = !isWeb || isPhone; // phone layout
+  const cardText = compact ? [s.cardText, s.cardTextPhone] : s.cardText;
 
   const [instagramUrl, setCurrentInstagramUrl] = useState(null);
   const [githubUrl, setCurrentGithubUrl] = useState(null);
@@ -61,40 +56,20 @@ export default function Socials() {
 
   return (
     <SafeAreaView style={s.mainContainer}>
-      <View style={s.navBar}>
-        {navItems.map((item, index) => (
-          <Pressable
-            key={index}
-            style={
-              currentNavIndex === index ? s.navBarItemHovered : s.navBarItem
-            }
-            onPress={() => navigation.navigate(item.route)}
-            onHoverIn={() => setCurrentNavIndex(index)}
-            onHoverOut={() => setCurrentNavIndex(null)}
-          >
-            <Text
-              style={[
-                s.text,
-                currentNavIndex === index ? [s.whiteText, s.hoveredText] : null,
-              ]}
-            >
-              {item.text}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <NavBar current="/Socials" />
       <View style={s.pageContent}>
-        <View style={isWeb ? s.card : [s.card, { width: '90%', height: 100 }]}>
+        <View style={compact ? [s.card, s.cardPhone] : s.card}>
           <View style={s.backgroundImage}>
             <Image
               source={instagramLogo}
-              style={isWeb ? null : { height: 100, aspectRatio: 1 }}
+              style={compact ? s.logoPhone : null}
+              resizeMode="contain"
             />
           </View>
 
           <View style={s.textContainer}>
-            <Text style={s.cardText}>Instagram</Text>
-            <View style={{ flexDirection: 'row' }}>
+            <Text style={cardText}>Instagram</Text>
+            <View style={s.linkRow}>
               <Pressable
                 onPress={() =>
                   goToUrl('https://www.instagram.com/rhainds.dev/')
@@ -106,11 +81,11 @@ export default function Socials() {
                   style={
                     instagramUrl
                       ? [
-                          s.cardText,
+                          cardText,
                           s.whiteText,
                           { textDecorationLine: 'underline' },
                         ]
-                      : s.cardText
+                      : cardText
                   }
                 >
                   {'@'}rhainds.dev
@@ -135,10 +110,10 @@ export default function Socials() {
             </View>
           </View>
         </View>
-        <View style={isWeb ? s.card : [s.card, { width: '90%', height: 100 }]}>
+        <View style={compact ? [s.card, s.cardPhone] : s.card}>
           <View style={[s.textContainer, { alignItems: 'flex-end' }]}>
-            <Text style={s.cardText}>Github</Text>
-            <View style={{ flexDirection: 'row' }}>
+            <Text style={cardText}>Github</Text>
+            <View style={s.linkRow}>
               <Pressable
                 style={{ justifyContent: 'center' }}
                 onPress={() => handleCopy('https://github.com/Rhainds04')}
@@ -160,11 +135,11 @@ export default function Socials() {
                   style={
                     githubUrl
                       ? [
-                          s.cardText,
+                          cardText,
                           s.whiteText,
                           { textDecorationLine: 'underline' },
                         ]
-                      : s.cardText
+                      : cardText
                   }
                 >
                   Rhainds04
@@ -175,21 +150,23 @@ export default function Socials() {
           <View style={s.backgroundImage}>
             <Image
               source={githubLogo}
-              style={isWeb ? null : { height: 100, aspectRatio: 1 }}
+              style={compact ? s.logoPhone : null}
+              resizeMode="contain"
             />
           </View>
         </View>
-        <View style={isWeb ? s.card : [s.card, { width: '90%', height: 100 }]}>
+        <View style={compact ? [s.card, s.cardPhone] : s.card}>
           <View style={s.backgroundImage}>
             <Image
               source={emailLogo}
-              style={isWeb ? null : { height: 100, aspectRatio: 1 }}
+              style={compact ? s.logoPhone : null}
+              resizeMode="contain"
             />
           </View>
           <View style={s.textContainer}>
-            <Text style={s.cardText}>Email</Text>
-            <View style={{ flexDirection: 'row' }}>
-              <Text style={s.cardText}>emilerhainds@gmail.com</Text>
+            <Text style={cardText}>Email</Text>
+            <View style={s.linkRow}>
+              <Text style={cardText}>emilerhainds@gmail.com</Text>
               <Pressable
                 style={{ justifyContent: 'center' }}
                 onPress={() => handleCopy('emilerhainds@gmail.com')}

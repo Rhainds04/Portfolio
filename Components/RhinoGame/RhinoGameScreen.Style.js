@@ -194,4 +194,19 @@ export const s = StyleSheet.create({
     height: 16,
     marginRight: 10,
   },
+  //Phone layout
+  phoneContainer: {
+    flex: 1,
+    backgroundColor: 'black',
+  },
+  phoneContent: {
+    padding: 8,
+  },
+  phoneGame: {
+    width: '100%',
+  },
+  phoneMenus: {
+    height: 440,
+    marginTop: 10,
+  },
 });

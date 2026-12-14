@@ -3,6 +3,7 @@ const projects = [
   require('./portfolio.json'),
   require('./rhino-game.json'),
   require('./electronics.json'),
+  require('./shadow-hunter.json'),
 ];
 
 export default projects;

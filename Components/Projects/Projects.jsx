@@ -1,12 +1,13 @@
 import { View, Text, Pressable, TextInput, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useFonts } from 'expo-font';
 import Icon from '@expo/vector-icons/MaterialIcons';
 
 import { s } from './ProjectsScreen.Style';
 import NavBar from '../Shared/NavBar';
+import useIsPhone from '../Shared/useIsPhone';
 import allProjects from '../../data/projects';
 import { NewProjectForm } from './NewProjectForm';
 import { ProjectCard } from './ProjectCard';
@@ -14,8 +15,10 @@ import { ProjectDetail } from './ProjectDetail';
 import { LanguagePressable } from './LanguagePressable';
 import { STATUSES, matchesSearch, sortProjects } from './projectUtils';
 
-// The "+" (post generator) only exists while running the site on your PC
-const CAN_EDIT = __DEV__;
+// The "+" (post generator) and "Edit" only exist while running the site on your PC
+// (dev mode, opened at localhost). Other devices on your Wi-Fi see the site like visitors.
+const isLocalDev = () =>
+  __DEV__ && ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
 export default function Projects() {
   useFonts({
@@ -31,6 +34,9 @@ export default function Projects() {
   const [statusFilter, setStatusFilter] = useState([]);
   const [languageFilter, setLanguageFilter] = useState([]);
   const [form, setForm] = useState(null); // null, { project: null } (new) or { project } (edit)
+  const isPhone = useIsPhone();
+  const [canEdit, setCanEdit] = useState(false);
+  useEffect(() => setCanEdit(isLocalDev()), []);
 
   const projects = useMemo(() => sortProjects(allProjects), []);
   const usedLanguages = useMemo(
@@ -70,7 +76,7 @@ export default function Projects() {
       <ProjectDetail
         project={selectedProject}
         onBack={closeProject}
-        onEdit={CAN_EDIT ? () => setForm({ project: selectedProject }) : undefined}
+        onEdit={canEdit ? () => setForm({ project: selectedProject }) : undefined}
       />
     );
   } else {
@@ -92,10 +98,10 @@ export default function Projects() {
       <View style={s.pageContent}>
         {!form && !selectedProject ? (
           <>
-            <View style={s.sideBarActions}>
-              <View style={s.row}>
+            <View style={[s.sideBarActions, isPhone && s.fullWidthPhone]}>
+              <View style={[s.row, s.flex1]}>
                 <TextInput
-                  style={s.searchBar}
+                  style={[s.searchBar, isPhone && s.searchBarPhone]}
                   value={search}
                   onChangeText={setSearch}
                   placeholder="Search..."
@@ -117,7 +123,7 @@ export default function Projects() {
                   {filterCount > 0 ? <Text style={s.filterCount}>{filterCount}</Text> : null}
                 </Pressable>
               </View>
-              {CAN_EDIT ? (
+              {canEdit ? (
                 <Pressable
                   style={actionBtnStyle('addBtn')}
                   onPress={() => setForm({ project: null })}
@@ -129,7 +135,7 @@ export default function Projects() {
             </View>
 
             {filterOpened ? (
-              <View style={s.filterPanel}>
+              <View style={[s.filterPanel, isPhone && s.fullWidthPhone]}>
                 <View style={s.rowWrap}>
                   {STATUSES.map(status => (
                     <LanguagePressable
@@ -167,7 +173,7 @@ export default function Projects() {
           </>
         ) : null}
 
-        <View style={s.mainContent}>{content}</View>
+        <View style={[s.mainContent, isPhone && s.fullWidthPhone]}>{content}</View>
       </View>
     </SafeAreaView>
   );

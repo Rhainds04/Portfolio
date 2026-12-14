@@ -19,6 +19,7 @@ class Player extends Phaser.Physics.Arcade.Sprite {
     this.power = 0;
     this.hasMaxPower = false;
     this.isInvulnerable = false;
+    this.touchDir = null; // {x, y} direction while a finger drags
 
     this.shield = scene.add
       .circle(x, y, 26)
@@ -40,8 +41,14 @@ class Player extends Phaser.Physics.Arcade.Sprite {
     let dx = right - left;
     let dy = down - up;
     const length = Math.hypot(dx, dy) || 1; // same speed in diagonal
-    const targetX = (dx / length) * this.maxSpeed;
-    const targetY = (dy / length) * this.maxSpeed;
+    let targetX = (dx / length) * this.maxSpeed;
+    let targetY = (dy / length) * this.maxSpeed;
+
+    // Finger joystick (set by GameScene): same speed as the keyboard, in the finger's direction
+    if (this.touchDir && dx === 0 && dy === 0) {
+      targetX = this.touchDir.x * this.maxSpeed;
+      targetY = this.touchDir.y * this.maxSpeed;
+    }
 
     // Ease the velocity toward the target: smooth start and stop
     const t = 1 - Math.exp(-this.responsiveness * dt);

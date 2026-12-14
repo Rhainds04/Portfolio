@@ -9,7 +9,7 @@ import NavBar from '../Shared/NavBar';
 
 // ---- Edit your About page here ----
 const ABOUT = {
-  greeting: "Hi, I'm Rhino!",
+  greeting: "Hi, I'm Émile Rhainds!",
   intro: [
     "I'm a software engineering student at ÉTS (École de technologie supérieure) in Montréal.",
     'I like building things that mix code and creativity: games, 3D art, music and anything in between.',
@@ -17,8 +17,7 @@ const ABOUT = {
   interests: [
     { title: 'Game dev', text: 'Making games, from small browser games like Rhino Game to bigger projects.' },
     { title: '3D art', text: 'Modeling in Blender and drawing pixel art.' },
-    { title: 'Music', text: "I'm part of a music collective." },
-    { title: 'Electronics', text: 'Learning by building little gadgets.' },
+    { title: 'Electronics', text: 'Expending my knowledge about Electrical Engineering' },
   ],
   skills: ['JavaScript', 'TypeScript', 'React Native', 'Python', 'Java', 'Phaser', 'Git'],
 };

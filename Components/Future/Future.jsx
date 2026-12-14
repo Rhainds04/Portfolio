@@ -4,8 +4,9 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { useFonts } from 'expo-font';
 
-import { s } from './FutureScren.Style';
+import { s } from './FutureScreen.Style';
 import NavBar from '../Shared/NavBar';
+import useIsPhone from '../Shared/useIsPhone';
 import allProjects from '../../data/projects';
 import { ProjectCard } from '../Projects/ProjectCard';
 
@@ -15,15 +16,16 @@ export default function Future() {
     pixelFont: require('../../assets/fonts/Tiny5-Regular.ttf'),
   });
   const router = useRouter();
+  const isPhone = useIsPhone();
   const planned = allProjects.filter(p => p.status === 'planned');
 
   return (
     <SafeAreaView style={s.mainContainer}>
       <NavBar current="/Future" />
       <ScrollView contentContainerStyle={s.content}>
-        <Text style={s.title}>FUTURE</Text>
+        <Text style={[s.title, isPhone && s.titlePhone]}>FUTURE</Text>
         <Text style={s.subtitle}>What I want to build and learn next.</Text>
-        <View style={s.list}>
+        <View style={[s.list, isPhone && s.listPhone]}>
           {planned.map(project => (
             <ProjectCard
               key={project.id}
