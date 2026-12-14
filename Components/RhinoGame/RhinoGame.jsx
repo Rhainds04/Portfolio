@@ -8,6 +8,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import NavBar from '../Shared/NavBar';
+import useIsPhone from '../Shared/useIsPhone';
 import { s } from './RhinoGameScreen.Style';
 const rhinoGame = '/RhinoGameFiles/rhinoGame.html';
 import { useNavigation } from '@react-navigation/native';
@@ -143,12 +144,12 @@ export default function RhinoGame() {
 
   // On phones: game on top (with its own HUD), menus under it
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-  const isPhone = isWeb && screenWidth < 820;
+  const isPhone = useIsPhone();
 
   const gameFrame = (
     <iframe
       ref={iframeRef}
-      src={isPhone ? rhinoGame + '?mobile=1' : rhinoGame}
+      src={isPhone ? rhinoGame + '#mobile' : rhinoGame}
       style={{
         width: '100%',
         height: '100%',

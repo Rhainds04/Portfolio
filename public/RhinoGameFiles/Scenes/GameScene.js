@@ -17,7 +17,8 @@ class GameScene extends Phaser.Scene {
 
     // Touch screen? Then show touch buttons. Phone layout? Then also draw the HUD in the game.
     this.isTouch = this.sys.game.device.input.touch;
-    this.showHud = new URLSearchParams(window.location.search).get('mobile') === '1';
+    // '#mobile' (not '?mobile=1'): the part after # survives the host's redirects
+    this.showHud = window.location.hash === '#mobile';
 
     this.coroutines = new CoroutineSystem(this);
     this.coroutines.paused = true;

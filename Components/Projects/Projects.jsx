@@ -26,7 +26,7 @@ export default function Projects() {
   });
 
   const router = useRouter();
-  const { id: selectedId } = useLocalSearchParams();
+  const { id: idInUrl } = useLocalSearchParams();
 
   const [currentActionBtn, setCurrentActionBtn] = useState(null);
   const [search, setSearch] = useState('');
@@ -36,7 +36,14 @@ export default function Projects() {
   const [form, setForm] = useState(null); // null, { project: null } (new) or { project } (edit)
   const isPhone = useIsPhone();
   const [canEdit, setCanEdit] = useState(false);
-  useEffect(() => setCanEdit(isLocalDev()), []);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setCanEdit(isLocalDev());
+    setMounted(true);
+  }, []);
+  // The online page is pre-built as the list: open the project from the URL once
+  // the page runs in the browser (otherwise React reports a mismatch, error #418)
+  const selectedId = mounted ? idInUrl : undefined;
 
   const projects = useMemo(() => sortProjects(allProjects), []);
   const usedLanguages = useMemo(

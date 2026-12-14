@@ -4,9 +4,11 @@
   "summary": "A 2D pixel-art dungeon platformer made in Unity, where I handled both the art and the C# code; one of my first game projects, from Collège Ahuntsic.",
   "description": "Shadow Hunter is a 2D dungeon platformer I made at Collège Ahuntsic as part of a combined art and programming project in Unity. It was one of my first complete game projects.\n\nI drew every asset myself in pixel art: the main character's idle, running and jumping sprite sheets, the stone dungeon walls and floors, gothic windows, doors, pillars, spike traps, and decorations like torches, skulls and chests.\n\nOn the code side, I wrote the player movement, jumping and animation logic in C#, and built the levels from my own tilesets. This project taught me the whole pipeline, from drawing a sprite to seeing it move in a game.",
   "status": "done",
-  "languages": [],
-  "startDate": null,
-  "endDate": null,
+  "languages": [
+    "C++"
+  ],
+  "startDate": "2025-01-14",
+  "endDate": "2025-02-28",
   "links": [],
   "images": [
     "/projects/shadow-hunter/Dungeon1.png",

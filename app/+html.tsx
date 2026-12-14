@@ -2,9 +2,8 @@ import { ScrollViewStyleReset } from 'expo-router/html';
 import { type PropsWithChildren } from 'react';
 
 // The HTML around every page of the website (web only).
-// Once the site is online, put its address here so link previews (Discord, Instagram...)
-// can find the preview image. Example: 'https://rhino.vercel.app'
-const SITE_URL = '';
+// The site's address online, so link previews (Discord, Instagram...) can find the preview image
+const SITE_URL = 'https://portfolioemilerhainds.vercel.app';
 
 const TITLE = "Rhino's Portfolio";
 const DESCRIPTION =
